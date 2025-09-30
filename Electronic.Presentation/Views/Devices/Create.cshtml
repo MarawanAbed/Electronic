@@ -1,0 +1,60 @@
+﻿@model DeviceFormViewModel
+
+@{
+    ViewBag.Title = "Add Device";
+}
+
+<h2>Add Device</h2>
+<form>
+
+    <div class="form-group">
+        <label asp-for="DeviceName">Device Name</label>
+        <input asp-for="DeviceName" class="form-control" />
+        <span asp-validation-for="DeviceName" class="text-danger"></span>
+    </div>
+
+    <div class="form-group">
+        <label asp-for="AcquisitionDate">Acquisition Date</label>
+        <input asp-for="AcquisitionDate" type="date" class="form-control" />
+        <span asp-validation-for="AcquisitionDate" class="text-danger"></span>
+    </div>
+
+    <div class="form-group">
+        <label asp-for="Memo">Memo</label>
+        <textarea asp-for="Memo" class="form-control"></textarea>
+    </div>
+
+    <div class="form-group">
+        <label asp-for="DeviceCategoryId">Device Category</label>
+        <select asp-for="DeviceCategoryId" asp-items="Model.Categories" class="form-control" id="categorySelect"></select>
+    </div>
+
+    <div id="propertyValuesContainer">
+    </div>
+
+    <button type="submit" class="btn btn-primary">Save</button>
+</form>
+
+@section Scripts {
+       <script> https://code.jquery.com/jquery-3.6.0.min.js</script>
+    <script>
+        $('#categorySelect').change(function () {
+            var categoryId = $(this).val();
+            $.get('/Devices/GetPropertiesByCategory', { categoryId: categoryId }, function (data) {
+                var container = $('#propertyValuesContainer');
+                container.empty();
+
+                data.forEach(function (prop, index) {
+                    container.append(`
+                        <div class="form-group">
+                            <label>${prop.propertiesDescription}</label>
+                            <input name="PropertyValues[${index}].Value" class="form-control" />
+                            <input type="hidden" name="PropertyValues[${index}].PropertyItemId" value="${prop.id}" />
+                            <input type="hidden" name="PropertyValues[${index}].PropertyName" value="${prop.propertiesDescription}" />
+                        </div>
+                    `);
+                });
+            });
+        });
+    </script>
+}
